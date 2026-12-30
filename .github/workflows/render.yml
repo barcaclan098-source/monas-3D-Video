@@ -1,0 +1,43 @@
+name: Render Monas Shorts to MP4
+
+on:
+  workflow_dispatch: # Bisa dijalankan manual lewat tombol "Run workflow" di tab Actions
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'render.mjs'
+
+jobs:
+  render-video:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install dependencies & Playwright Chromium
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+
+      - name: Render HTML ke MP4
+        env:
+          FPS: 30 # Ubah ke 60 jika ingin 60 FPS
+        run: npm run render
+
+      - name: Upload hasil MP4 sebagai Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: monas-shorts-mp4
+          path: monas-shorts.mp4
