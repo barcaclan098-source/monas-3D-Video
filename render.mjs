@@ -13,18 +13,28 @@ const FRAMES_DIR = path.resolve('.frames_tmp');
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
   '.svg': 'image/svg+xml'
 };
 
-// 1. Jalankan local HTTP server agar importmap & ES Module berjalan normal
-function startServer(rootDir) {
+// Cari index.html, atau file .html apa pun di root folder jika namanya berbeda
+function findHtmlFile(rootDir) {
+  const indexFile = path.join(rootDir, 'index.html');
+  if (fs.existsSync(indexFile)) return 'index.html';
+  const htmlFiles = fs.readdirSync(rootDir).filter((f) => f.toLowerCase().endsWith('.html'));
+  if (htmlFiles.length > 0) return htmlFiles[0];
+  throw new Error('Tidak ada file .html (index.html) di root repository!');
+}
+
+function startServer(rootDir, defaultHtml) {
   return new Promise((resolve) => {
     const server = http.createServer((req, res) => {
       const reqPath = (req.url || '/').split('?')[0];
-      const filePath = path.join(rootDir, reqPath === '/' ? 'index.html' : reqPath);
+      const relPath = reqPath === '/' ? defaultHtml : reqPath.replace(/^\/+/, '');
+      const filePath = path.join(rootDir, relPath);
       if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
         res.writeHead(404);
         res.end('Not found');
@@ -36,7 +46,7 @@ function startServer(rootDir) {
     });
     server.listen(0, '127.0.0.1', () => {
       const { port } = server.address();
-      resolve({ server, url: `http://127.0.0.1:${port}/index.html` });
+      resolve({ server, url: `http://127.0.0.1:${port}/${defaultHtml}` });
     });
   });
 }
@@ -45,10 +55,13 @@ async function main() {
   fs.rmSync(FRAMES_DIR, { recursive: true, force: true });
   fs.mkdirSync(FRAMES_DIR, { recursive: true });
 
-  const { server, url } = await startServer(process.cwd());
+  const rootDir = process.cwd();
+  const htmlFile = findHtmlFile(rootDir);
+  console.log(`Menggunakan file HTML: ${htmlFile}`);
+
+  const { server, url } = await startServer(rootDir, htmlFile);
   console.log(`Server aktif di ${url}`);
 
-  // 2. Jalankan Chromium dengan WebGL SwiftShader (tanpa GPU fisik di GitHub Runner)
   const browser = await chromium.launch({
     headless: true,
     args: [
@@ -70,7 +83,28 @@ async function main() {
 
     const page = await context.newPage();
 
-    // Pastikan buffer WebGL tidak terhapus sebelum screenshot diambil
+    // Tampilkan semua error browser di log GitHub Actions
+    page.on('pageerror', (err) => console.error('[PAGE ERROR]', err.message));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') console.error('[CONSOLE ERROR]', msg.text());
+    });
+
+    // Sajikan three@0.160.0 langsung dari node_modules agar tidak tergantung unpkg.com
+    await page.route('https://unpkg.com/three@0.160.0/**', async (route) => {
+      const reqUrl = route.request().url();
+      const rel = reqUrl.replace('https://unpkg.com/three@0.160.0/', '').split('?')[0];
+      const localPath = path.resolve(rootDir, 'node_modules/three', rel);
+      if (fs.existsSync(localPath) && fs.statSync(localPath).isFile()) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/javascript; charset=utf-8',
+          body: fs.readFileSync(localPath)
+        });
+      } else {
+        await route.continue();
+      }
+    });
+
     await page.addInitScript(() => {
       const origGetContext = HTMLCanvasElement.prototype.getContext;
       HTMLCanvasElement.prototype.getContext = function (type, attrs) {
@@ -81,9 +115,15 @@ async function main() {
       };
     });
 
-    await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 });
+    const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    if (!resp || !resp.ok()) {
+      throw new Error(`Gagal membuka ${url} (HTTP ${resp ? resp.status() : 'unknown'})`);
+    }
+
+    // Parameter ke-2 waitForFunction adalah arg (null), parameter ke-3 adalah options
     await page.waitForFunction(
       () => typeof window.renderAt === 'function' && typeof window.DURATION === 'number',
+      null,
       { timeout: 60000 }
     );
     await page.evaluate(() => document.fonts.ready);
@@ -94,7 +134,6 @@ async function main() {
 
     const stage = page.locator('#stage');
 
-    // 3. Render deterministik frame demi frame
     for (let i = 0; i < totalFrames; i++) {
       const t = i / FPS;
 
@@ -114,7 +153,6 @@ async function main() {
       }
     }
 
-    // 4. Encode menjadi MP4 standar YouTube Shorts (H.264 + yuv420p)
     console.log(`Menggabungkan frame menjadi ${OUTPUT_FILE}...`);
     const ffmpeg = spawnSync(
       'ffmpeg',
