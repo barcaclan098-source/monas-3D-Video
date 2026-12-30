@@ -1,0 +1,32 @@
+name: Export HTML to MP4
+
+on:
+  workflow_dispatch: # Bisa dijalankan manual lewat tombol di tab Actions
+
+jobs:
+  render-video:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil file repository
+        uses: actions/checkout@v4
+
+      - name: Siapkan Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Playwright & FFmpeg
+        run: |
+          npm init -y
+          npm install playwright
+          npx playwright install --with-deps chromium
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Render HTML ke MP4
+        run: node render.mjs
+
+      - name: Simpan hasil video agar bisa didownload
+        uses: actions/upload-artifact@v4
+        with:
+          name: monas-shorts-video
+          path: monas_shorts.mp4
