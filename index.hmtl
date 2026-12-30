@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monumen Nasional (1961–1975)</title>
+  <style>
+    :root {
+      --ink: #0f172a;
+      --gold: #f5b922;
+      --red: #d93829;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 30%, #1c2838 0%, #0a1019 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      user-select: none;
+    }
+
+    #stage {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      transform-origin: center center;
+      overflow: hidden;
+      background: linear-gradient(180deg, #68b4f5 0%, #a6d7fc 48%, #dff1ff 100%);
+      box-shadow: 0 32px 100px rgba(0, 0, 0, 0.65);
+    }
+
+    #gl {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      display: block;
+    }
+
+    /* HUD Minimal Overlay inside 9:16 frame (YouTube Shorts safe-zone aware) */
+    .hud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 74px 54px 205px;
+    }
+
+    .hud-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+    }
+
+    .location-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 26px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(10px);
+      color: #ffffff;
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.2);
+    }
+
+    .location-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 12px var(--gold);
+    }
+
+    .title {
+      font-size: 66px;
+      line-height: 1.08;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: #0b1322;
+      text-transform: uppercase;
+      text-shadow: 0 3px 0 rgba(255, 255, 255, 0.72), 0 14px 32px rgba(255, 255, 255, 0.55);
+    }
+
+    .title span {
+      color: #b42218;
+    }
+
+    .hud-bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .narration-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 34px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(12px);
+      color: #f8fafc;
+      font-size: 27px;
+      line-height: 1.3;
+      font-weight: 600;
+      letter-spacing: 0.005em;
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.28);
+      max-width: 960px;
+      text-align: center;
+    }
+
+    .stats-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      opacity: 0;
+      transform: translateY(24px);
+      will-change: opacity, transform;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-radius: 22px;
+      padding: 18px 12px;
+      text-align: center;
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 16px 34px rgba(15, 23, 42, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .stat-value {
+      font-size: 38px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-value.gold {
+      color: #c47f00;
+    }
+
+    .stat-label {
+      font-size: 18px;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      line-height: 1.2;
+    }
+
+    .timeline-bar {
+      width: 100%;
+      height: 6px;
+      background: rgba(15, 23, 42, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timeline-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--red), var(--gold));
+      border-radius: 999px;
+    }
+  </style>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="gl" width="1080" height="1920"></canvas>
+
+    <div class="hud">
+      <div class="hud-top">
+        <div class="location-pill">
+          <span class="location-dot"></span>
+          <span>JAKARTA • 1961–1975</span>
+        </div>
+        <h1 class="title"><span>Monumen</span> Nasional</h1>
+      </div>
+
+      <div class="hud-bottom">
+        <div class="narration-pill" id="narration-text">
+          284 tiang beton dipancang! Sekuat apa pondasinya menurutmu?
+        </div>
+
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value">132 m</div>
+            <div class="stat-label">Tinggi Total</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">14 Thn</div>
+            <div class="stat-label">1961–1975</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">284</div>
+            <div class="stat-label">Tiang Pancang</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value gold">35 kg</div>
+            <div class="stat-label">Emas Lidah Api</div>
+          </div>
+        </div>
+
+        <div class="timeline-bar">
+          <div class="timeline-fill" id="timeline-fill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    window.DURATION = 20;
+
+    // Fit 1080x1920 stage cleanly inside any viewport
+    const stageEl = document.getElementById('stage');
+    function fitStage() {
+      const scale = Math.min(window.innerWidth / 1080, window.innerHeight / 1920);
+      stageEl.style.transform = `scale(${scale})`;
+    }
+    fitStage();
+    window.addEventListener('resize', fitStage);
+
+    // Deterministic math helpers
+    const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const seg = (t, a, b) => clamp((t - a) / (b - a));
+    const easeOutCubic = (x) => 1 - Math.pow(1 - clamp(x), 3);
+    const easeInOutCubic = (x) => {
+      const t = clamp(x);
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    };
+    const easeOutBack = (x) => {
+      const t = clamp(x);
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    };
+
+    // Octagon perimeter point helper aligned with CylinderGeometry(..., 8) + rotY = PI/8
+    function getOctagonPoint(u, radius) {
+      const wrapped = ((u % 1) + 1) % 1;
+      const s = wrapped * 8;
+      const idx = Math.floor(s);
+      const frac = s - idx;
+      const a0 = idx * (Math.PI / 4) + Math.PI / 8;
+      const a1 = (idx + 1) * (Math.PI / 4) + Math.PI / 8;
+      const x0 = Math.sin(a0) * radius;
+      const z0 = Math.cos(a0) * radius;
+      const x1 = Math.sin(a1) * radius;
+      const z1 = Math.cos(a1) * radius;
+      return {
+        x: lerp(x0, x1, frac),
+        z: lerp(z0, z1, frac),
+        rotY: Math.atan2(x1 - x0, z1 - z0)
+      };
+    }
+
+    // Renderer (exact 1080x1920 buffer)
+    const canvas = document.getElementById('gl');
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(1);
+    renderer.setSize(1080, 1920, false);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+
+    // Scene & Daylight Fog
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0xd8eeff, 380, 820);
+
+    // Camera (9:16 portrait, near = 12 for crisp depth precision with zero z-fighting)
+    const camera = new THREE.PerspectiveCamera(42, 1080 / 1920, 12, 950);
+
+    // Bright Daylight Lighting
+    const hemiLight = new THREE.HemisphereLight(0xcbe8ff, 0x7c8f68, 1.08);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff5e0, 2.35);
+    sunLight.position.set(135, 225, 125);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.left = -125;
+    sunLight.shadow.camera.right = 125;
+    sunLight.shadow.camera.top = 165;
+    sunLight.shadow.camera.bottom = -105;
+    sunLight.shadow.camera.near = 20;
+    sunLight.shadow.camera.far = 560;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    const fillLight = new THREE.DirectionalLight(0xbbe0ff, 0.55);
+    fillLight.position.set(-115, 85, -100);
+    scene.add(fillLight);
+
+    // Materials
+    const mat = {
+      slateBase: new THREE.MeshStandardMaterial({ color: 0x333c4a, roughness: 0.85, flatShading: true }),
+      stoneTrim: new THREE.MeshStandardMaterial({ color: 0xe3dfd3, roughness: 0.72, flatShading: true }),
+      sidewalk: new THREE.MeshStandardMaterial({ color: 0xcfcfc6, roughness: 0.84, flatShading: true }),
+      asphalt: new THREE.MeshStandardMaterial({ color: 0x3a414d, roughness: 0.9, flatShading: true }),
+      roadStripe: new THREE.MeshStandardMaterial({ color: 0xf4f4f0, roughness: 0.7, flatShading: true }),
+      grass: new THREE.MeshStandardMaterial({ color: 0x67b356, roughness: 0.9, flatShading: true }),
+      pathStone: new THREE.MeshStandardMaterial({ color: 0xd8d2c3, roughness: 0.8, flatShading: true }),
+      earthPit: new THREE.MeshStandardMaterial({ color: 0x7c5c3e, roughness: 0.95, flatShading: true }),
+      concrete: new THREE.MeshStandardMaterial({ color: 0xb7b5ad, roughness: 0.82, flatShading: true }),
+      concreteDark: new THREE.MeshStandardMaterial({ color: 0x8f8e88, roughness: 0.86, flatShading: true }),
+      marble: new THREE.MeshStandardMaterial({ color: 0xf6f3ea, roughness: 0.42, metalness: 0.05, flatShading: true }),
+      marbleWarm: new THREE.MeshStandardMaterial({ color: 0xeae4d5, roughness: 0.48, metalness: 0.04, flatShading: true }),
+      glassObs: new THREE.MeshStandardMaterial({ color: 0x2c4b68, roughness: 0.2, metalness: 0.6, flatShading: true }),
+      craneYellow: new THREE.MeshStandardMaterial({ color: 0xf2b718, roughness: 0.45, metalness: 0.25, flatShading: true }),
+      craneRed: new THREE.MeshStandardMaterial({ color: 0xd6392c, roughness: 0.5, metalness: 0.2, flatShading: true }),
+      steelDark: new THREE.MeshStandardMaterial({ color: 0x3d4652, roughness: 0.5, metalness: 0.6, flatShading: true }),
+      water: new THREE.MeshStandardMaterial({ color: 0x45b8e8, roughness: 0.18, metalness: 0.25, flatShading: true }),
+      waterFoam: new THREE.MeshStandardMaterial({ color: 0xe8f9ff, roughness: 0.35, transparent: true, opacity: 0.88, flatShading: true }),
+      trunk: new THREE.MeshStandardMaterial({ color: 0x6f4e37, roughness: 0.9, flatShading: true }),
+      foliage1: new THREE.MeshStandardMaterial({ color: 0x48a14d, roughness: 0.82, flatShading: true }),
+      foliage2: new THREE.MeshStandardMaterial({ color: 0x62bb59, roughness: 0.82, flatShading: true }),
+      cityGlass: new THREE.MeshStandardMaterial({ color: 0x7cb2db, roughness: 0.25, metalness: 0.45, flatShading: true }),
+      cityCream: new THREE.MeshStandardMaterial({ color: 0xebe6da, roughness: 0.75, flatShading: true }),
+      citySlate: new THREE.MeshStandardMaterial({ color: 0x9aa9ba, roughness: 0.68, flatShading: true }),
+      cityWarm: new THREE.MeshStandardMaterial({ color: 0xd6cbb8, roughness: 0.78, flatShading: true }),
+      roofTerra: new THREE.MeshStandardMaterial({ color: 0xb95c42, roughness: 0.78, flatShading: true }),
+      lampGlow: new THREE.MeshStandardMaterial({ color: 0xfff5c0, emissive: 0xffe484, emissiveIntensity: 0.55, roughness: 0.3 }),
+      cloud: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, flatShading: true }),
+      flame: new THREE.MeshStandardMaterial({
+        color: 0x5c4428,
+        roughness: 0.45,
+        metalness: 0.72,
+        emissive: 0x000000,
+        flatShading: true
+      })
+    };
+
+    const addShadow = (mesh, cast = true, receive = true) => {
+      mesh.castShadow = cast;
+      mesh.receiveShadow = receive;
+      return mesh;
+    };
+
+    // =========================================================
+    // 1. DIORAMA PLINTH, CLEAN NON-OVERLAPPING ROADS & PARK
+    // =========================================================
+    const worldGroup = new THREE.Group();
+    scene.add(worldGroup);
+
+    const plinthGroup = new THREE.Group();
+    worldGroup.add(plinthGroup);
+
+    // Base architectural maquette slab (top = -0.20)
+    const baseSlab = addShadow(new THREE.Mesh(
+      new THREE.CylinderGeometry(78, 82, 8, 8),
+      mat.slateBase
+    ), true, true);
+    baseSlab.rotation.y = Math.PI / 8;
+    baseSlab.position.y = -4.2;
+    plinthGroup.add(baseSlab);
+
+    const rimTrim = addShadow(new THREE.Mesh(
+      new THREE.CylinderGeometry(78.5, 78.8, 0.8, 8),
+      mat.stoneTrim
+    ), true, true);
+    rimTrim.rotation.y = Math.PI / 8;
+    rimTrim.position.y = -0.3;
+    plinthGroup.add(rimTrim);
+
+    // Outer urban sidewalk deck (top = 0.25)
+    const sidewalkDeck = addShadow(new THREE.Mesh(
+      new THREE.CylinderGeometry(77, 77, 0.4, 8),
+      mat.sidewalk
+    ), false, true);
+    sidewalkDeck.rotation.y = Math.PI / 8;
+    sidewalkDeck.position.y = 0.05;
+    plinthGroup.add(sidewalkDeck);
+
+    // Jalan Medan Merdeka Asphalt Ring Road (top = 0.38, cleanly +0.13 above sidewalk)
+    const asphaltDeck = addShadow(new THREE.Mesh(
+      new THREE.CylinderGeometry(55, 55, 0.4, 8),
+      mat.asphalt
+    ), false, true);
+    asphaltDeck.rotation.y = Math.PI / 8;
+    asphaltDeck.position.y = 0.18;
+    plinthGroup.add(asphaltDeck);
+
+    // 4 Cardinal Outward City Avenues (from asphalt edge 50.81 out to sidewalk edge 71.14, ZERO overlap!)
+    const ringApothem = 55 * Math.cos(Math.PI / 8); // 50.813
+    const outerApothem = 77 * Math.cos(Math.PI / 8); // 71.139
+    const spokeLen = outerApothem - ringApothem;
+    const spokeMid = ringApothem + spokeLen / 2;
+
+    for (let i = 0; i < 4; i++) {
+      const ang = (i * Math.PI) / 2;
+      const roadArm = addShadow(new THREE.Mesh(
+        new THREE.BoxGeometry(6.8, 0.4, spokeLen),
+        mat.asphalt
+      ), false, true);
+      roadArm.position.set(Math.sin(ang) * spokeMid, 0.18, Math.cos(ang) * spokeMid);
+      roadArm.rotation.y = ang;
+      plinthGroup.add(roadArm);
+
+      // Center dashed line on outward avenue (top = 0.43, zero z-fighting)
+      for (let d = 0; d < 3; d++) {
+        const dist = ringApothem + 3.2 + d * 6.4;
+        const armDash = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.04, 2.8), mat.roadStripe);
+        armDash.position.set(Math.sin(ang) * dist, 0.41, Math.cos(ang) * dist);
+        armDash.rotation.y = ang;
+        plinthGroup.add(armDash);
+      }
+
+      // Crisp Zebra Crosswalk right outside the ring road intersection
+      for (let c = -2; c <= 2; c++) {
+        const cw = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.04, 2.0), mat.roadStripe);
+        const crossDist = ringApothem + 1.3;
+        cw.position.set(
+          Math.sin(ang) * crossDist + Math.cos(ang) * c * 1.15,
+          0.41,
+          Math.cos(ang) * crossDist - Math.sin(ang) * c * 1.15
+        );
+        cw.rotation.y = ang;
+        plinthGroup.add(cw);
+      }
+    }
+
+    // Dashed white lane markings along the 8 sides of Jalan Medan Merdeka (top = 0.43)
+    for (let side = 0; side < 8; side++) {
+      for (let d = 0; d < 6; d++) {
+        const u = (side + (d + 0.5) / 6) / 8;
+        const pt = getOctagonPoint(u, 50.5);
+        const dash = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.04, 2.8), mat.roadStripe);
+        dash.position.set(pt.x, 0.41, pt.z);
+        dash.rotation.y = pt.rotY;
+        plinthGroup.add(dash);
+      }
+    }
+
+    // Inner Medan Merdeka Park Lawn (top = 0.51, cleanly +0.13 above asphalt)
+    const lawn = addShadow(new THREE.Mesh(
+      new THREE.CylinderGeometry(46, 46, 0.4, 8),
+      mat.grass
+    ), false, true);
+    lawn.rotation.y = Math.PI / 8;
+    lawn.position.y = 0.31;
+    plinthGroup.add(lawn);
+
+    // 8 Separate Radial Park Walkways (from plaza edge r=24.5 out to lawn edge r=42.2, ZERO overlap!)
+    const walkStart = 24.5;
+    const walkEnd = 42.2;
+    const walkLen = walkEnd - walkStart;
+    const walkMid = walkStart + walkLen / 2;
+    for (let i = 0; i < 8; i++) {
+      const angle = (i * Math.PI) / 4;
+      const walk = addShadow(new THREE.Mesh(
+        new THREE.BoxGeometry(i % 2 === 0 ? 5.2 : 3.8, 0.14, walkLen),
+        mat.pathStone
+      ), false, true);
+      walk.position.set(Math.sin(angle) * walkMid, 0.53, Math.cos(angle) * walkMid);
+      walk.rotation.y = angle;
+      plinthGroup.add(walk);
+    }
+
+    // Central Plaza framed as 4 non-overlapping stone slabs around 28x28 center pit (top = 0.83)
+    const plazaSlabs = [
+      [0, 0.68, 19.5, 50, 0.3, 11],
+      [0, 0.68, -19.5, 50, 0.3, 11],
+      [19.5, 0.68, 0, 11, 0.3, 28],
+      [-19.5, 0.68, 0, 11, 0.3, 28]
+    ];
+    plazaSlabs.forEach(([x, y, z, w, h, d]) => {
+      const slab = addShadow(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat.pathStone), false, true);
+      slab.position.set(x, y, z);
+      plinthGroup.add(slab);
+    });
+
+    // =========================================================
+    // 1B. SURROUNDING JAKARTA SKYLINE, CIVIC BUILDINGS & STREETLAMPS
+    // =========================================================
+    const urbanGroup = new THREE.Group();
+    plinthGroup.add(urbanGroup);
+
+    function addSkyscraper(x, z, rotY, w, d, h1, h2, mainMat, accentMat) {
+      const bg = new THREE.Group();
+      bg.position.set(x, 0.25, z);
+      bg.rotation.y = rotY;
+
+      const podium = addShadow(new THREE.Mesh(new THREE.BoxGeometry(w, h1, d), mainMat), true, true);
+      podium.position.y = h1 / 2;
+      bg.add(podium);
+
+      if (h2 > 0) {
+        const tower = addShadow(new THREE.Mesh(new THREE.BoxGeometry(w * 0.72, h2, d * 0.72), accentMat), true, true);
+        tower.position.y = h1 + h2 / 2;
+        bg.add(tower);
+
+        const crown = addShadow(new THREE.Mesh(new THREE.BoxGeometry(w * 0.45, 1.4, d * 0.45), mat.steelDark), true, true);
+        crown.position.y = h1 + h2 + 0.7;
+        bg.add(crown);
+      }
+
+      const bandCount = Math.floor((h1 + h2) / 5);
+      for (let b = 1; b <= Math.min(bandCount, 4); b++) {
+        const band = new THREE.Mesh(new THREE.BoxGeometry(w * 1.01, 0.55, d * 1.01), mat.glassObs);
+        band.position.y = Math.min(b * 3.8, h1 - 1.2);
+        if (band.position.y > 1.2) bg.add(band);
+      }
+
+      urbanGroup.add(bg);
+    }
+
+    function addCivicHall(x, z, rotY, w, d, h) {
+      const cg = new THREE.Group();
+      cg.position.set(x, 0.25, z);
+      cg.rotation.y = rotY;
+
+      const body = addShadow(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat.cityCream), true, true);
+      body.position.y = h / 2;
+      cg.add(body);
+
+      const roof = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.1, w * 0.65, 2.8, 4), mat.roofTerra), true, true);
+      roof.rotation.y = Math.PI / 4;
+      roof.scale.set(1, 1, d / w);
+      roof.position.y = h + 1.4;
+      cg.add(roof);
+
+      urbanGroup.add(cg);
+    }
+
+    const sectorTemplates = [
+      [0.24, 62.5, 'sky', 8.5, 7.5, 10, 14],
+      [0.76, 63.0, 'sky2', 9.0, 7.5, 8, 18],
+      [0.26, 62.0, 'civic', 10.5, 7.0, 6.2, 0],
+      [0.74, 63.5, 'sky', 8.0, 8.0, 11, 11],
+      [0.25, 62.5, 'sky2', 9.5, 7.0, 9, 15],
+      [0.75, 62.0, 'civic', 10.0, 7.5, 5.8, 0],
+      [0.24, 63.5, 'sky', 8.5, 8.0, 12, 17],
+      [0.76, 62.5, 'sky2', 8.0, 7.0, 9, 12],
+      [0.25, 62.5, 'civic', 10.5, 7.5, 6.5, 0],
+      [0.75, 63.0, 'sky', 9.0, 7.5, 10, 20],
+      [0.24, 62.0, 'sky2', 8.5, 7.5, 8, 13],
+      [0.76, 63.5, 'sky', 9.5, 7.5, 11, 15],
+      [0.26, 63.0, 'sky', 8.5, 7.5, 10, 16],
+      [0.74, 62.0, 'civic', 9.8, 7.0, 6.0, 0],
+      [0.25, 62.5, 'sky2', 9.0, 7.5, 9, 19],
+      [0.75, 63.0, 'sky', 8.5, 7.5, 11, 12]
+    ];
+
+    for (let side = 0; side < 8; side++) {
+      for (let slot = 0; slot < 2; slot++) {
+        const tpl = sectorTemplates[(side * 2 + slot) % sectorTemplates.length];
+        const u = (side + tpl[0]) / 8;
+        const pt = getOctagonPoint(u, tpl[1]);
+        if (tpl[2] === 'civic') {
+          addCivicHall(pt.x, pt.z, pt.rotY, tpl[3], tpl[4], tpl[5]);
+        } else if (tpl[2] === 'sky') {
+          addSkyscraper(pt.x, pt.z, pt.rotY, tpl[3], tpl[4], tpl[5], tpl[6], mat.citySlate, mat.cityGlass);
+        } else {
+          addSkyscraper(pt.x, pt.z, pt.rotY, tpl[3], tpl[4], tpl[5], tpl[6], mat.cityWarm, mat.cityCream);
+        }
+      }
+      const cornerU = (side + 0.09) / 8;
+      const cpt = getOctagonPoint(cornerU, 64.5);
+      addSkyscraper(cpt.x, cpt.z, cpt.rotY, 6.8, 6.8, 7 + (side % 3) * 2, 7 + ((side + 1) % 3) * 3, mat.cityCream, mat.cityGlass);
+    }
+
+    // Miniature Streetlamps & Sidewalk Trees around Jalan Medan Merdeka
+    const lampPoleGeo = new THREE.CylinderGeometry(0.16, 0.22, 3.6, 5);
+    const lampHeadGeo = new THREE.SphereGeometry(0.42, 6, 4);
+    for (let i = 0; i < 24; i++) {
+      const u = (i + 0.22) / 24;
+      const pt = getOctagonPoint(u, 55.4);
+      const lamp = new THREE.Group();
+      const pole = addShadow(new THREE.Mesh(lampPoleGeo, mat.steelDark), true, false);
+      pole.position.y = 1.8;
+      const bulb = new THREE.Mesh(lampHeadGeo, mat.lampGlow);
+      bulb.position.y = 3.7;
+      lamp.add(pole, bulb);
+      lamp.position.set(pt.x, 0.25, pt.z);
+      urbanGroup.add(lamp);
+
+      if (i % 2 === 0) {
+        const stPt = getOctagonPoint(u + 0.018, 57.0);
+        const stTree = new THREE.Group();
+        const tr = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.48, 2.2, 5), mat.trunk), true, true);
+        tr.position.y = 1.1;
+        const cr = addShadow(new THREE.Mesh(new THREE.IcosahedronGeometry(1.9, 0), i % 4 === 0 ? mat.foliage1 : mat.foliage2), true, true);
+        cr.position.y = 3.0;
+        stTree.add(tr, cr);
+        stTree.position.set(stPt.x, 0.25, stPt.z);
+        urbanGroup.add(stTree);
+      }
+    }
+
+    // Animated Low-Poly City Vehicles cruising cleanly on asphalt (y = 0.39)
+    const vehicles = [];
+    const carColors = [0xd93829, 0x2b7de9, 0xf2b718, 0xf5f5f5, 0x27a367];
+    for (let i = 0; i < 12; i++) {
+      const isBus = i % 4 === 0;
+      const vg = new THREE.Group();
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: isBus ? 0x1d70b8 : carColors[i % carColors.length],
+        roughness: 0.45,
+        flatShading: true
+      });
+      const body = addShadow(new THREE.Mesh(
+        new THREE.BoxGeometry(isBus ? 1.5 : 1.1, isBus ? 1.25 : 0.75, isBus ? 3.4 : 2.1),
+        bodyMat
+      ), true, true);
+      body.position.y = isBus ? 0.65 : 0.42;
+      const cabin = new THREE.Mesh(
+        new THREE.BoxGeometry(isBus ? 1.42 : 0.96, isBus ? 0.45 : 0.42, isBus ? 2.8 : 1.15),
+        mat.glassObs
+      );
+      cabin.position.y = isBus ? 1.0 : 0.92;
+      vg.add(body, cabin);
+      urbanGroup.add(vg);
+
+      vehicles.push({
+        group: vg,
+        offset: i / 12,
+        speed: (i % 2 === 0 ? 1 : -1) * (isBus ? 0.022 : 0.032),
+        laneR: i % 2 === 0 ? 48.2 : 52.8
+      });
+    }
+
+    // Low-poly Clouds
+    const cloudGroup = new THREE.Group();
+    scene.add(cloudGroup);
+    const makeCloud = (x, y, z, s) => {
+      const cg = new THREE.Group();
+      const puffs = [
+        [0, 0, 0, 6.5], [-5.5, -1, 0.5, 4.8], [5.8, -0.8, -0.4, 5.1], [1.5, 2.2, 0.3, 4.5]
+      ];
+      puffs.forEach(([px, py, pz, r]) => {
+        const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), mat.cloud);
+        m.position.set(px, py, pz);
+        cg.add(m);
+      });
+      cg.position.set(x, y, z);
+      cg.scale.setScalar(s);
+      cloudGroup.add(cg);
+      return cg;
+    };
+    const clouds = [
+      makeCloud(-64, 110, -105, 1.3),
+      makeCloud(68, 126, -118, 1.5),
+      makeCloud(8, 142, -132, 1.1)
+    ];
+
+    // =========================================================
+    // 2. STAGE 1: EXCAVATION & 284 PILES (Active immediately at t = 0!)
+    // =========================================================
+    const foundationGroup = new THREE.Group();
+    worldGroup.add(foundationGroup);
+
+    const pitGroup = new THREE.Group();
+    foundationGroup.add(pitGroup);
+
+    // Pit earth floor sits cleanly above lawn (0.51) and recessed below centralPlaza (0.83)
+    const pitFloor = addShadow(new THREE.Mesh(
+      new THREE.BoxGeometry(27.6, 0.14, 27.6),
+      mat.earthPit
+    ), false, true);
+    pitFloor.position.y = 0.59;
+    pitGroup.add(pitFloor);
+
+    const wallSpecs = [
+      [0, 0.85, 14.2, 29.2, 0.65, 0.9],
+      [0, 0.85, -14.2, 29.2, 0.65, 0.9],
+      [14.2, 0.85, 0, 0.9, 0.65, 27.6],
+      [-14.2, 0.85, 0, 0.9, 0.65, 27.6]
+    ];
+    wallSpecs.forEach(([x, y, z, w, h, d]) => {
+      const wall = addShadow(new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, d),
+        mat.concreteDark
+      ), true, true);
+      wall.position.set(x, y, z);
+      pitGroup.add(wall);
+    });
+
+    const piles = [];
+    const pileGeo = new THREE.CylinderGeometry(0.62, 0.48, 6.5, 6);
+    for (let gx = 0; gx < 6; gx++) {
+      for (let gz = 0; gz < 6; gz++) {
+        const pile = addShadow(new THREE.Mesh(pileGeo, mat.concrete), true, true);
+        const px = (gx - 2.5) * 4.2;
+        const pz = (gz - 2.5) * 4.2;
+        pile.position.set(px, 5, pz);
+        foundationGroup.add(pile);
+        piles.push({ mesh: pile, x: px, z: pz, idx: gx * 6 + gz });
+      }
+    }
+
+    const pileDriver = new THREE.Group();
+    const pdBase = addShadow(new THREE.Mesh(new THREE.BoxGeometry(5.8, 1.6, 7.2), mat.craneRed), true, true);
+    pdBase.position.y = 1.4;
+    const pdMast = addShadow(new THREE.Mesh(new THREE.BoxGeometry(1.5, 17, 1.5), mat.craneYellow), true, true);
+    pdMast.position.set(0, 9.9, 2.2);
+    const pdHammer = addShadow(new THREE.Mesh(new THREE.BoxGeometry(2.4, 3.2, 2.4), mat.steelDark), true, true);
+    pdHammer.position.set(0, 10, 2.2);
+    pileDriver.add(pdBase, pdMast, pdHammer);
+    foundationGroup.add(pileDriver);
+
+    const caissonMat = addShadow(new THREE.Mesh(
+      new THREE.BoxGeometry(28.5, 1.1, 28.5),
+      mat.concrete
+    ), true, true);
+    caissonMat.position.y = 0.72;
+    foundationGroup.add(caissonMat);
+
+    // =========================================================
+    // 3. STAGE 2: PELATARAN CAWAN & MUSEUM BASE (3.5 - 7.5s)
+    // =========================================================
+    const cawanGroup = new THREE.Group();
+    worldGroup.add(cawanGroup);
+
+    const museumBase = addShadow(new THREE.Mesh(
+      new THREE.BoxGeometry(36, 4.4, 36),
+      mat.marbleWarm
+    ), true, true);
+    museumBase.position.y = 3.05;
+    cawanGroup.add(museumBase);
+
+    const stairs = [];
+    const stairDirs = [
+      [0, 1, 0], [0, -1, Math.PI], [1, 0, Math.PI / 2], [-1, 0, -Math.PI / 2]
+    ];
+    stairDirs.forEach(([dx, dz, rotY]) => {
+      const sg = new THREE.Group();
+      for (let s = 0; s < 5; s++) {
+        const step = addShadow(new THREE.Mesh(
+          new THREE.BoxGeometry(12, 0.85, 2.4),
+          mat.stoneTrim
+        ), true, true);
+        step.position.set(0, 0.9 + s * 0.82, 23 - s * 1.3);
+        sg.add(step);
+      }
+      sg.rotation.y = rotY;
+      cawanGroup.add(sg);
+      stairs.push(sg);
+    });
+
+    const cawanTiers = [];
+    const tierCount = 4;
+    for (let i = 0; i < tierCount; i++) {
+      const t0 = i / tierCount;
+      const t1 = (i + 1) / tierCount;
+      const rBot = lerp(17.2, 30.8, t0);
+      const rTop = lerp(17.2, 30.8, t1);
+      const h = 3.0;
+      const tier = addShadow(new THREE.Mesh(
+        new THREE.CylinderGeometry(rTop, rBot, h, 4),
+        i % 2 === 0 ? mat.marble : mat.marbleWarm
+      ), true, true);
+      tier.rotation.y = Math.PI / 4;
+      tier.position.y = 5.25 + h / 2 + i * h;
+      cawanGroup.add(tier);
+      cawanTiers.push(tier);
+    }
+
+    const cawanDeck = addShadow(new THREE.Mesh(
+      new THREE.BoxGeometry(45, 1.0, 45),
+      mat.stoneTrim
+    ), true, true);
+    cawanDeck.position.y = 17.75;
+    cawanGroup.add(cawanDeck);
+
+    const balustradeGroup = new THREE.Group();
+    cawanGroup.add(balustradeGroup);
+    const railPositions = [
+      [0, 18.75, 22, 45, 1.1, 0.7],
+      [0, 18.75, -22, 45, 1.1, 0.7],
+      [22, 18.75, 0, 0.7, 1.1, 45],
+      [-22, 18.75, 0, 0.7, 1.1, 45]
+    ];
+    railPositions.forEach(([x, y, z, w, h, d]) => {
+      const r = addShadow(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat.marble), true, true);
+      r.position.set(x, y, z);
+      balustradeGroup.add(r);
+    });
+
+    // =========================================================
+    // 4. STAGE 3: MENARA TUGU OBELISK SHAFT (7.5 - 13.0s)
+    // =========================================================
+    const shaftGroup = new THREE.Group();
+    worldGroup.add(shaftGroup);
+
+    const shaftSegments = [];
+    const numSegs = 12;
+    const shaftStartY = 18.2;
+    const shaftEndY = 115.0;
+    const segH = (shaftEndY - shaftStartY) / numSegs;
+
+    for (let i = 0; i < numSegs; i++) {
+      const t0 = i / numSegs;
+      const t1 = (i + 1) / numSegs;
+      const rBot = lerp(8.4, 4.6, t0);
+      const rTop = lerp(8.4, 4.6, t1);
+
+      const segWrap = new THREE.Group();
+      const targetY = shaftStartY + i * segH + segH / 2;
+      segWrap.position.y = targetY;
+
+      const core = addShadow(new THREE.Mesh(
+        new THREE.CylinderGeometry(rTop * 0.86, rBot * 0.86, segH * 0.99, 4),
+        mat.concreteDark
+      ), true, true);
+      core.rotation.y = Math.PI / 4;
+
+      const facade = addShadow(new THREE.Mesh(
+        new THREE.CylinderGeometry(rTop, rBot, segH * 0.96, 4),
+        i % 2 === 0 ? mat.marble : mat.marbleWarm
+      ), true, true);
+      facade.rotation.y = Math.PI / 4;
+
+      segWrap.add(core, facade);
+      shaftGroup.add(segWrap);
+      shaftSegments.push({ group: segWrap, core, facade, targetY, idx: i });
+    }
+
+    const scaffold = new THREE.Group();
+    const scafGeoH = new THREE.BoxGeometry(14.5, 0.7, 0.7);
+    for (let level = 0; level < 2; level++) {
+      const yOff = level * 4.5;
+      [7.1, -7.1].forEach(z => {
+        const bar = new THREE.Mesh(scafGeoH, mat.craneRed);
+        bar.position.set(0, yOff, z);
+        scaffold.add(bar);
+      });
+      [7.1, -7.1].forEach(x => {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, 14.5), mat.craneRed);
+        bar.position.set(x, yOff, 0);
+        scaffold.add(bar);
+      });
+    }
+    [[-7.1, -7.1], [7.1, -7.1], [-7.1, 7.1], [7.1, 7.1]].forEach(([x, z]) => {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.8, 6.2, 0.8), mat.craneYellow);
+      post.position.set(x, 2.2, z);
+      scaffold.add(post);
+    });
+    shaftGroup.add(scaffold);
+
+    // =========================================================
+    // 5. STAGE 4: PELATARAN PUNCAK & LIDAH API EMAS (13.0 - 16.5s)
+    // =========================================================
+    const crownGroup = new THREE.Group();
+    worldGroup.add(crownGroup);
+
+    const deckGroup = new THREE.Group();
+    crownGroup.add(deckGroup);
+
+    const deckCorbel = addShadow(new THREE.Mesh(
+      new THREE.CylinderGeometry(7.6, 4.6, 2.0, 4),
+      mat.marble
+    ), true, true);
+    deckCorbel.rotation.y = Math.PI / 4;
+    deckCorbel.position.y = 116.0;
+    deckGroup.add(deckCorbel);
+
+    const obsGallery = addShadow(new THREE.Mesh(
+      new THREE.BoxGeometry(8.8, 2.2, 8.8),
+      mat.glassObs
+    ), true, true);
+    obsGallery.position.y = 118.0;
+    deckGroup.add(obsGallery);
+
+    const topDeck = addShadow(new THREE.Mesh(
+      new THREE.BoxGeometry(11.4, 0.8, 11.4),
+      mat.stoneTrim
+    ), true, true);
+    topDeck.position.y = 119.4;
+    deckGroup.add(topDeck);
+
+    const chalice = addShadow(new THREE.Mesh(
+      new THREE.CylinderGeometry(2.8, 4.2, 2.4, 8),
+      mat.marbleWarm
+    ), true, true);
+    chalice.position.y = 121.0;
+    deckGroup.add(chalice);
+
+    const flameGroup = new THREE.Group();
+    crownGroup.add(flameGroup);
+
+    const flameParts = [
+      { r: 2.1, h: 10.2, x: 0, y: 5.1, z: 0, rx: 0, rz: 0 },
+      { r: 1.4, h: 7.4, x: 0.7, y: 3.7, z: 0.4, rx: 0.14, rz: -0.18 },
+      { r: 1.3, h: 6.8, x: -0.7, y: 3.4, z: 0.5, rx: 0.16, rz: 0.2 },
+      { r: 1.35, h: 7.2, x: 0.2, y: 3.6, z: -0.75, rx: -0.18, rz: -0.06 },
+      { r: 1.1, h: 5.5, x: -0.5, y: 2.8, z: -0.6, rx: -0.15, rz: 0.18 },
+      { r: 0.95, h: 4.8, x: 0.9, y: 2.4, z: -0.2, rx: 0.05, rz: -0.25 }
+    ];
+    flameParts.forEach(fp => {
+      const tongue = addShadow(new THREE.Mesh(
+        new THREE.ConeGeometry(fp.r, fp.h, 5),
+        mat.flame
+      ), true, true);
+      tongue.position.set(fp.x, fp.y, fp.z);
+      tongue.rotation.set(fp.rx, 0.3, fp.rz);
+      flameGroup.add(tongue);
+    });
+    flameGroup.position.y = 121.8;
+
+    // =========================================================
+    // 6. TOWER CRANES
+    // =========================================================
+    function makeTowerCrane(x, z, baseRot) {
+      const crane = new THREE.Group();
+      crane.position.set(x, 0.5, z);
+
+      const foot = addShadow(new THREE.Mesh(new THREE.BoxGeometry(6, 2.5, 6), mat.concreteDark), true, true);
+      foot.position.y = 1.25;
+      crane.add(foot);
+
+      const mast = addShadow(new THREE.Mesh(new THREE.BoxGeometry(2.3, 1, 2.3), mat.craneYellow), true, true);
+      mast.position.y = 0.5;
+      crane.add(mast);
+
+      const jibPivot = new THREE.Group();
+      crane.add(jibPivot);
+
+      const cab = addShadow(new THREE.Mesh(new THREE.BoxGeometry(3.8, 3.2, 4.2), mat.craneRed), true, true);
+      cab.position.set(0, 1.6, 0);
+      jibPivot.add(cab);
+
+      const jib = addShadow(new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.0, 44), mat.craneYellow), true, true);
+      jib.position.set(0, 2.4, 14);
+      jibPivot.add(jib);
+
+      const counterWeight = addShadow(new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.8, 5.2), mat.concreteDark), true, true);
+      counterWeight.position.set(0, 2.2, -9.5);
+      jibPivot.add(counterWeight);
+
+      const trolley = new THREE.Group();
+      trolley.position.set(0, 1.2, 26);
+      jibPivot.add(trolley);
+
+      const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 1, 4), mat.steelDark);
+      trolley.add(cable);
+
+      const hook = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.2, 1.4), mat.craneRed);
+      trolley.add(hook);
+
+      worldGroup.add(crane);
+      return { crane, mast, jibPivot, trolley, cable, hook, baseRot };
+    }
+
+    const cranes = [
+      makeTowerCrane(33, -23, -0.7),
+      makeTowerCrane(-33, 23, 2.45)
+    ];
+
+    // =========================================================
+    // 7. INNER PARK TREES & FOUNTAIN POOLS
+    // =========================================================
+    const parkGroup = new THREE.Group();
+    worldGroup.add(parkGroup);
+
+    const trees = [];
+    const treeRingCoords = [];
+    for (let i = 0; i < 20; i++) {
+      const ang = (i / 20) * Math.PI * 2 + 0.16;
+      const mod = Math.abs(((ang % (Math.PI / 4)) + Math.PI / 4) % (Math.PI / 4));
+      if (mod > 0.16 && mod < Math.PI / 4 - 0.16) {
+        const rad = 38.5;
+        treeRingCoords.push([Math.cos(ang) * rad, Math.sin(ang) * rad, i]);
+      }
+    }
+    [
+      [31, 31], [-31, 31], [31, -31], [-31, -31],
+      [37, 16], [-37, 16], [37, -16], [-37, -16],
+      [16, 37], [-16, 37], [16, -37], [-16, -37]
+    ].forEach(([tx, tz], idx) => treeRingCoords.push([tx, tz, idx + 25]));
+
+    treeRingCoords.forEach(([x, z, idx]) => {
+      const tg = new THREE.Group();
+      const trunk = addShadow(new THREE.Mesh(
+        new THREE.CylinderGeometry(0.42, 0.65, 2.8, 5),
+        mat.trunk
+      ), true, true);
+      trunk.position.y = 1.4;
+
+      const crown1 = addShadow(new THREE.Mesh(
+        new THREE.IcosahedronGeometry(2.6, 0),
+        idx % 2 === 0 ? mat.foliage1 : mat.foliage2
+      ), true, true);
+      crown1.position.y = 3.9;
+
+      const crown2 = addShadow(new THREE.Mesh(
+        new THREE.IcosahedronGeometry(1.85, 0),
+        idx % 2 === 0 ? mat.foliage2 : mat.foliage1
+      ), true, true);
+      crown2.position.set(0.4, 5.5, -0.3);
+
+      tg.add(trunk, crown1, crown2);
+      tg.position.set(x, 0.5, z);
+      tg.rotation.y = idx * 1.1;
+      parkGroup.add(tg);
+      trees.push({ group: tg, idx });
+    });
+
+    const pools = [];
+    const poolCoords = [
+      [25, 25], [-25, 25], [25, -25], [-25, -25]
+    ];
+    poolCoords.forEach(([px, pz], idx) => {
+      const pg = new THREE.Group();
+      pg.position.set(px, 0.5, pz);
+
+      const basin = addShadow(new THREE.Mesh(
+        new THREE.BoxGeometry(8.6, 0.7, 8.6),
+        mat.stoneTrim
+      ), true, true);
+      basin.position.y = 0.35;
+
+      const water = new THREE.Mesh(
+        new THREE.BoxGeometry(7.2, 0.55, 7.2),
+        mat.water
+      );
+      water.position.y = 0.5;
+
+      const jet = new THREE.Mesh(
+        new THREE.ConeGeometry(1.05, 4.0, 6),
+        mat.waterFoam
+      );
+      jet.rotation.x = Math.PI;
+      jet.position.y = 2.5;
+
+      pg.add(basin, water, jet);
+      parkGroup.add(pg);
+      pools.push({ group: pg, jet, idx });
+    });
+
+    // =========================================================
+    // 8. SHORT INTERACTIVE NARRATION
+    // =========================================================
+    const narrationEl = document.getElementById('narration-text');
+    const statsGridEl = document.getElementById('stats-grid');
+    const timelineFillEl = document.getElementById('timeline-fill');
+
+    const narrations = [
+      { maxT: 3.5, text: '284 tiang beton dipancang! Sekuat apa pondasinya menurutmu?' },
+      { maxT: 7.5, text: 'Pelataran cawan mulai melebar! Pernah naik ke sini?' },
+      { maxT: 13.0, text: 'Tugu marmer naik 115 m! Bisa tebak lama bangunnya?' },
+      { maxT: 16.5, text: 'Lidah api dilapisi 35 kg emas! Keren banget, kan?' },
+      { maxT: 20.1, text: 'Megah sejak 1975! Kapan terakhir kamu ke Monas?' }
+    ];
+
+    // =========================================================
+    // 9. DETERMINISTIC FRAME RENDERER: renderAt(t)
+    // =========================================================
+    function updateSceneAt(rawT) {
+      const t = clamp(rawT, 0, window.DURATION);
+
+      timelineFillEl.style.width = `${(t / window.DURATION) * 100}%`;
+
+      const activeNarration = narrations.find(n => t <= n.maxT) || narrations[narrations.length - 1];
+      if (narrationEl.textContent !== activeNarration.text) {
+        narrationEl.textContent = activeNarration.text;
+      }
+
+      // 4 Stat cards appear smoothly at completion (16.3s -> 17.3s)
+      const statAlpha = easeOutCubic(seg(t, 16.3, 17.3));
+      statsGridEl.style.opacity = statAlpha.toFixed(3);
+      statsGridEl.style.transform = `translateY(${lerp(24, 0, statAlpha).toFixed(1)}px)`;
+
+      // Plinth & urban surroundings visible from t = 0
+      plinthGroup.visible = true;
+      plinthGroup.scale.setScalar(1);
+      plinthGroup.position.y = 0;
+
+      // Deterministic traffic cruising cleanly on asphalt (y = 0.39)
+      vehicles.forEach((v) => {
+        const u = v.offset + t * v.speed;
+        const pt = getOctagonPoint(u, v.laneR);
+        v.group.position.set(pt.x, 0.39, pt.z);
+        v.group.rotation.y = v.speed >= 0 ? pt.rotY : pt.rotY + Math.PI;
+      });
+
+      // Clouds gentle drift
+      const baseXs = [-64, 68, 8];
+      clouds.forEach((c, idx) => {
+        c.position.x = baseXs[idx] + Math.sin(t * 0.14 + idx * 2.1) * 9;
+      });
+
+      // --- STAGE 1: EXCAVATION & 284 PILES (Active at t = 0) ---
+      pitGroup.visible = t < 4.2;
+      pitGroup.scale.set(1, 1, 1);
+
+      piles.forEach((p) => {
+        const pStart = (p.idx / 36) * 1.8 - 0.12;
+        const driveP = easeInOutCubic(seg(t, pStart, pStart + 0.55));
+        p.mesh.visible = t >= pStart - 0.05 && t < 3.6;
+        p.mesh.position.y = lerp(9.5, 2.2, driveP);
+      });
+
+      const pdOut = 1 - easeInOutCubic(seg(t, 2.35, 2.85));
+      pileDriver.visible = pdOut > 0.01;
+      pileDriver.scale.setScalar(Math.max(0.001, pdOut));
+      const pdSweep = seg(t, 0.0, 2.35);
+      pileDriver.position.set(lerp(-13, 13, pdSweep), 0.6, Math.sin(pdSweep * Math.PI * 3) * 7.5);
+      pdHammer.position.y = 7.8 + Math.abs(Math.sin(t * 16)) * 4.5;
+
+      const caissonP = easeOutCubic(seg(t, 2.1, 3.4));
+      caissonMat.visible = caissonP > 0.001;
+      caissonMat.scale.set(1, Math.max(0.001, caissonP), 1);
+      caissonMat.position.y = lerp(0.1, 0.72, caissonP);
+
+      // --- STAGE 2: PELATARAN CAWAN & MUSEUM (3.5 - 7.5s) ---
+      const museumP = easeOutCubic(seg(t, 3.4, 4.4));
+      museumBase.visible = museumP > 0.001;
+      museumBase.scale.set(1, Math.max(0.001, museumP), 1);
+      museumBase.position.y = 0.85 + 2.2 * museumP;
+
+      stairs.forEach((sg, idx) => {
+        const sp = easeOutCubic(seg(t, 4.0 + idx * 0.12, 5.1 + idx * 0.12));
+        sg.visible = sp > 0.001;
+        sg.scale.setScalar(Math.max(0.001, sp));
+      });
+
+      cawanTiers.forEach((tier, idx) => {
+        const ts = 4.4 + idx * 0.52;
+        const tp = easeOutCubic(seg(t, ts, ts + 0.72));
+        tier.visible = tp > 0.001;
+        tier.scale.set(Math.max(0.001, lerp(0.85, 1, tp)), Math.max(0.001, tp), Math.max(0.001, lerp(0.85, 1, tp)));
+        tier.position.y = 5.25 + idx * 3.0 + 1.5 * tp;
+      });
+
+      const deckP = easeOutCubic(seg(t, 6.5, 7.2));
+      cawanDeck.visible = deckP > 0.001;
+      cawanDeck.scale.set(Math.max(0.001, deckP), 1, Math.max(0.001, deckP));
+
+      const railP = easeOutCubic(seg(t, 6.9, 7.5));
+      balustradeGroup.visible = railP > 0.001;
+      balustradeGroup.scale.set(1, Math.max(0.001, railP), 1);
+
+      // --- STAGE 3: MENARA TUGU SHAFT (7.5 - 13.0s) ---
+      let activeShaftTopY = 18.2;
+      shaftSegments.forEach((segObj) => {
+        const sStart = 7.45 + (segObj.idx / numSegs) * 4.7;
+        const coreP = easeOutCubic(seg(t, sStart, sStart + 0.55));
+        const facadeP = easeOutCubic(seg(t, sStart + 0.18, sStart + 0.72));
+
+        segObj.group.visible = coreP > 0.001;
+        if (coreP > 0.001) {
+          segObj.core.scale.set(1, Math.max(0.001, coreP), 1);
+          segObj.core.position.y = -segH * 0.5 * (1 - coreP);
+
+          segObj.facade.visible = facadeP > 0.001;
+          segObj.facade.scale.set(Math.max(0.001, lerp(0.92, 1, facadeP)), Math.max(0.001, facadeP), Math.max(0.001, lerp(0.92, 1, facadeP)));
+          segObj.facade.position.y = -segH * 0.5 * (1 - facadeP);
+
+          activeShaftTopY = Math.max(activeShaftTopY, segObj.targetY + segH * 0.45 * coreP);
+        }
+      });
+
+      const scafIn = easeOutCubic(seg(t, 7.4, 8.0));
+      const scafOut = 1 - easeInOutCubic(seg(t, 12.7, 13.5));
+      const scafAlpha = scafIn * scafOut;
+      scaffold.visible = scafAlpha > 0.01;
+      const scafProgress = clamp(seg(t, 7.5, 12.6));
+      const scafScale = lerp(1.0, 0.58, scafProgress);
+      scaffold.scale.set(scafScale, Math.max(0.001, scafAlpha), scafScale);
+      scaffold.position.y = clamp(activeShaftTopY - 4.5, 18.2, 108.5);
+
+      // --- STAGE 4: PELATARAN PUNCAK & LIDAH API EMAS (13.0 - 16.5s) ---
+      const obsP = easeOutBack(seg(t, 12.9, 14.1));
+      deckGroup.visible = obsP > 0.001;
+      deckGroup.scale.setScalar(Math.max(0.001, obsP));
+
+      const flameIn = easeOutCubic(seg(t, 13.9, 15.1));
+      flameGroup.visible = flameIn > 0.001;
+      flameGroup.position.y = lerp(142, 121.8, flameIn);
+      flameGroup.scale.setScalar(Math.max(0.001, lerp(0.65, 1.0, clamp(seg(t, 13.9, 14.4)))));
+
+      const goldP = easeInOutCubic(seg(t, 15.0, 16.2));
+      const bronzeCol = new THREE.Color(0x5c4428);
+      const goldCol = new THREE.Color(0xffd244);
+      mat.flame.color.copy(bronzeCol).lerp(goldCol, goldP);
+      mat.flame.roughness = lerp(0.48, 0.16, goldP);
+      mat.flame.metalness = lerp(0.7, 0.94, goldP);
+      const glint = goldP > 0.95 ? 0.18 + Math.sin(t * 4.5) * 0.07 : 0;
+      mat.flame.emissive.setHex(0x8a5c00).multiplyScalar(goldP * (0.28 + glint));
+
+      // --- TOWER CRANES (2.8s -> 16.3s) ---
+      const craneIn = easeOutCubic(seg(t, 2.8, 3.8));
+      const craneOut = 1 - easeInOutCubic(seg(t, 15.4, 16.3));
+      const craneAlpha = craneIn * craneOut;
+      const craneMastH = lerp(34, 134, easeInOutCubic(seg(t, 7.2, 12.6)));
+      const workHeight = t < 7.5 ? 16 : (t < 13.2 ? activeShaftTopY : 124);
+
+      cranes.forEach((c, idx) => {
+        c.crane.visible = craneAlpha > 0.01;
+        c.crane.scale.set(1, Math.max(0.001, craneAlpha), 1);
+
+        const h = craneMastH * craneAlpha;
+        c.mast.scale.y = Math.max(0.1, h);
+        c.mast.position.y = h / 2;
+        c.jibPivot.position.y = h;
+        c.jibPivot.rotation.y = c.baseRot + Math.sin(t * 0.95 + idx * 1.8) * 0.55;
+
+        const trolleyZ = 22 + Math.sin(t * 1.3 + idx) * 6;
+        c.trolley.position.z = trolleyZ;
+        const dropLen = clamp(h - workHeight, 4, 48);
+        c.cable.scale.y = dropLen;
+        c.cable.position.y = -dropLen / 2;
+        c.hook.position.y = -dropLen;
+      });
+
+      // --- PARK TREES & FOUNTAINS ---
+      trees.forEach((tr) => {
+        const ts = 15.1 + (tr.idx % 12) * 0.07;
+        const tp = easeOutBack(seg(t, ts, ts + 0.65));
+        tr.group.visible = tp > 0.001;
+        tr.group.scale.setScalar(Math.max(0.001, tp));
+      });
+
+      pools.forEach((p) => {
+        const pp = easeOutBack(seg(t, 15.3 + p.idx * 0.1, 16.1 + p.idx * 0.1));
+        p.group.visible = pp > 0.001;
+        p.group.scale.setScalar(Math.max(0.001, pp));
+        const jetBounce = 0.82 + Math.sin(t * 7 + p.idx) * 0.22;
+        p.jet.scale.set(1, jetBounce, 1);
+        p.jet.position.y = 0.8 + 1.8 * jetBounce;
+      });
+
+      // --- CAMERA PATH (Framed cleanly with full urban skyline & Shorts safe-zones) ---
+      let camDist, camElev, camAzim, targetY;
+
+      if (t < 3.5) {
+        const p = easeInOutCubic(seg(t, 0, 3.5));
+        camDist = lerp(215, 235, p);
+        camElev = lerp(0.54, 0.45, p);
+        camAzim = lerp(0.55, 1.05, p);
+        targetY = lerp(-4, 2, p);
+      } else if (t < 7.5) {
+        const p = easeInOutCubic(seg(t, 3.5, 7.5));
+        camDist = lerp(235, 275, p);
+        camElev = lerp(0.45, 0.35, p);
+        camAzim = lerp(1.05, 1.85, p);
+        targetY = lerp(2, 12, p);
+      } else if (t < 13.0) {
+        const p = easeInOutCubic(seg(t, 7.5, 13.0));
+        camDist = lerp(275, 395, p);
+        camElev = lerp(0.35, 0.26, p);
+        camAzim = lerp(1.85, 3.15, p);
+        targetY = lerp(12, 46, p);
+      } else if (t < 16.5) {
+        const pIn = easeInOutCubic(seg(t, 13.0, 14.8));
+        const pOut = easeInOutCubic(seg(t, 14.8, 16.5));
+        if (t < 14.8) {
+          camDist = lerp(395, 260, pIn);
+          camElev = lerp(0.26, 0.22, pIn);
+          camAzim = lerp(3.15, 3.85, pIn);
+          targetY = lerp(46, 94, pIn);
+        } else {
+          camDist = lerp(260, 435, pOut);
+          camElev = lerp(0.22, 0.30, pOut);
+          camAzim = lerp(3.85, 4.45, pOut);
+          targetY = lerp(94, 42, pOut);
+        }
+      } else {
+        const p = seg(t, 16.5, 20.0);
+        camDist = 435;
+        camElev = 0.30 - Math.sin(p * Math.PI) * 0.03;
+        camAzim = 4.45 + p * Math.PI * 2;
+        targetY = 42;
+      }
+
+      const cosE = Math.cos(camElev);
+      camera.position.set(
+        Math.sin(camAzim) * cosE * camDist,
+        targetY + Math.sin(camElev) * camDist,
+        Math.cos(camAzim) * cosE * camDist
+      );
+      camera.lookAt(0, targetY, 0);
+
+      renderer.render(scene, camera);
+    }
+
+    // =========================================================
+    // 10. AUTO-PLAY & DETERMINISTIC EXTERNAL DRIVER
+    // =========================================================
+    let autoPlay = true;
+    let startTime = performance.now();
+    let currentAutoT = 0;
+
+    window.renderAt = function(t) {
+      autoPlay = false;
+      updateSceneAt(t);
+    };
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        autoPlay = !autoPlay;
+        if (autoPlay) startTime = performance.now() - currentAutoT * 1000;
+      }
+    });
+
+    function tick(now) {
+      if (autoPlay) {
+        const elapsed = (now - startTime) / 1000;
+        currentAutoT = elapsed % window.DURATION;
+        updateSceneAt(currentAutoT);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    updateSceneAt(0);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
